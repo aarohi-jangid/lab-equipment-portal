@@ -4,70 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Lab &amp; Equipment Reservation Portal</title>
-      <link rel="stylesheet" href="miniproject.css">
-
+  <link rel="stylesheet" href="miniproject.css">
+  <style>
+    #stSection { margin:24px 0; padding:20px; background:white; color:#1e293b; border:1px solid #e2e8f0; border-radius:12px; }
+    #stForm input, #stForm select { padding:10px; margin:0 8px 8px 0; border:1px solid #cbd5e1; border-radius:8px; }
+    #stForm button { padding:10px 16px; border:none; border-radius:8px; background:#2563eb; color:white; cursor:pointer; }
+  </style>
 </head>
-
-<section id="stSection" hidden>
-  <h2>Students</h2>
-  <form id="stForm">
-    <input name="sname" placeholder="Student Name" required>
-    <input name="roll" placeholder="University Roll No." required>
-    <input name="branch" placeholder="Branch (e.g. CSE)" required>
-    <select name="year" required>
-      <option value="">Select Year</option>
-      <option>1st Year</option>
-      <option>2nd Year</option>
-      <option>3rd Year</option>
-      <option>4th Year</option>
-    </select>
-    <input name="email" type="email" placeholder="Email" required>
-    <input name="phone" placeholder="Phone (10 digits)" pattern="[0-9]{10}" required>
-    <button type="submit">+ Add Student</button>
-  </form>
-  <p id="stMsg"></p>
-  <ul id="stList"></ul>
-</section>
-
-<style>
-  #stSection { max-width:1100px; margin:24px auto; padding:20px; background:white; color:#1e293b; border:1px solid #e2e8f0; border-radius:12px; }
-  #stForm input, #stForm select { padding:10px; margin:0 8px 8px 0; border:1px solid #cbd5e1; border-radius:8px; }
-  #stForm button { padding:10px 16px; border:none; border-radius:8px; background:#2563eb; color:white; cursor:pointer; }
-</style>
-
-<script>
-(function () {
-  const form = document.getElementById("stForm");
-  const msg = document.getElementById("stMsg");
-  const list = document.getElementById("stList");
-  let students = JSON.parse(localStorage.getItem("labStudents") || "[]"); 
-
-  function show() {
-    list.innerHTML = "";
-    students.forEach(function (s) {
-      const li = document.createElement("li");
-      li.textContent = [s.sname || s.name, s.roll, s.branch, s.year, s.email, s.phone].filter(Boolean).join(" | ");
-      list.appendChild(li);
-    });
-  }
-
-  form.onsubmit = function (e) {
-    e.preventDefault(); 
-    const s = Object.fromEntries(new FormData(form)); 
-    if (students.some(function (x) { return x.roll === s.roll; })) {
-      msg.textContent = "Roll number already exists.";
-      return;
-    }
-    students.push(s);
-    localStorage.setItem("labStudents", JSON.stringify(students));
-    form.reset();
-    msg.textContent = "Student added.";
-    show();
-  };
-
-  show();
-})();
-</script>
 <body>
 
   <header class="navbar">
@@ -76,13 +19,9 @@
       <span>Smart Lab &amp; Equipment Reservation System</span>
     </div>
     <div class="header-actions">
-      <button id="openRequestModalBtn" class="btn btn-accent">
-        + Request Equipment
-        <button type="button" onclick="document.getElementById('stSection').toggleAttribute('hidden'); document.getElementById('stSection').scrollIntoView();">Students</button>
-      </button>
-      <button id="resetDemoBtn" class="btn btn-outline" title="Reset sample data">
-        <!-- Reset Demo Data -->
-      </button>
+      <button id="openRequestModalBtn" class="btn btn-accent">+ Request Equipment</button>
+      <button type="button" class="btn btn-accent" onclick="document.getElementById('stSection').toggleAttribute('hidden'); document.getElementById('stSection').scrollIntoView();">Students</button>
+      <button id="resetDemoBtn" class="btn btn-outline" style="display:none"></button>
     </div>
   </header>
 
@@ -107,11 +46,7 @@
     </section>
 
     <section class="controls-bar">
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="Search by equipment name or ID (e.g., Arduino, EQ-101)..."
-      />
+      <input type="text" id="searchInput" placeholder="Search by equipment name or ID (e.g., Arduino, EQ-101)..." />
       <select id="categoryFilter">
         <option value="All">All Categories</option>
         <option value="Microcontrollers">Microcontrollers</option>
@@ -170,6 +105,27 @@
           <tbody id="bookingTableBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <section id="stSection" hidden>
+      <h2>Students</h2>
+      <form id="stForm">
+        <input name="sname" placeholder="Student Name" required>
+        <input name="roll" placeholder="University Roll No." required>
+        <input name="branch" placeholder="Branch (e.g. CSE)" required>
+        <select name="year" required>
+          <option value="">Select Year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="phone" placeholder="Phone (10 digits)" pattern="[0-9]{10}" required>
+        <button type="submit">+ Add Student</button>
+      </form>
+      <p id="stMsg"></p>
+      <ul id="stList"></ul>
     </section>
   </main>
 
@@ -262,5 +218,41 @@
   </div>
 
   <script src="miniproject.js"></script>
+  <script>
+  
+  (function () {
+    const form = document.getElementById("stForm");
+    const msg = document.getElementById("stMsg");
+    const list = document.getElementById("stList");
+    let students = JSON.parse(localStorage.getItem("labStudents") || "[]");
+
+    
+    function show() {
+      list.innerHTML = "";
+      students.forEach(function (s) {
+        const li = document.createElement("li");
+        li.textContent = [s.sname || s.name, s.roll, s.branch, s.year, s.email, s.phone].filter(Boolean).join(" | ");
+        list.appendChild(li);
+      });
+    }
+
+    
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      const s = Object.fromEntries(new FormData(form));
+      if (students.some(function (x) { return x.roll === s.roll; })) {
+        msg.textContent = "Roll number already exists.";
+        return;
+      }
+      students.push(s);
+      localStorage.setItem("labStudents", JSON.stringify(students));
+      form.reset();
+      msg.textContent = "Student added.";
+      show();
+    };
+
+    show();
+  })();
+  </script>
 </body>
 </html>
