@@ -6,6 +6,7 @@
   <title>Smart Lab &amp; Equipment Reservation Portal</title>
   <link rel="stylesheet" href="miniproject.css">
   <style>
+    /* Student section styling */
     #stSection { margin:24px 0; padding:20px; background:white; color:#1e293b; border:1px solid #e2e8f0; border-radius:12px; }
     #stForm input, #stForm select { padding:10px; margin:0 8px 8px 0; border:1px solid #cbd5e1; border-radius:8px; }
     #stForm button { padding:10px 16px; border:none; border-radius:8px; background:#2563eb; color:white; cursor:pointer; }
@@ -219,24 +220,27 @@
 
   <script src="miniproject.js"></script>
   <script>
-  
+  // Student module
   (function () {
     const form = document.getElementById("stForm");
     const msg = document.getElementById("stMsg");
     const list = document.getElementById("stList");
     let students = JSON.parse(localStorage.getItem("labStudents") || "[]");
 
-    
     function show() {
       list.innerHTML = "";
       students.forEach(function (s) {
         const li = document.createElement("li");
-        li.textContent = [s.sname || s.name, s.roll, s.branch, s.year, s.email, s.phone].filter(Boolean).join(" | ");
+const items = Array.from(document.querySelectorAll("#bookingTableBody tr"))
+  .filter(function (row) { return row.cells[2] && row.cells[2].textContent.trim() === s.roll; })
+  .map(function (row) { return row.cells[0].textContent.trim() + " (" + row.cells[5].textContent.trim() + ")"; });
+
+li.textContent = [s.sname || s.name, s.roll, s.branch, s.year, s.email, s.phone , s.Equipment ].filter(Boolean).join(" | ")
+  + " | Equipment: " + (items.join(", ") || "None");
         list.appendChild(li);
       });
     }
 
-    
     form.onsubmit = function (e) {
       e.preventDefault();
       const s = Object.fromEntries(new FormData(form));
@@ -252,6 +256,7 @@
     };
 
     show();
+    new MutationObserver(show).observe(document.getElementById("bookingTableBody"), { childList: true, subtree: true });
   })();
   </script>
 </body>
